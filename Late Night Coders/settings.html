@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniLib | Настройки</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .menu-btn {
+            font-size: 20px;
+            padding: 8px 10px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100%;
+            background: #fff;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.12);
+            transform: translateX(-110%);
+            transition: transform 0.22s ease;
+            padding: 20px;
+            z-index: 1000;
+        }
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        .mobile-menu nav a {
+            display: block;
+            padding: 10px 0;
+            color: inherit;
+            text-decoration: none;
+        }
+        .mobile-menu .logout-btn {
+            margin-top: 16px;
+        }
+        body.menu-open {
+            overflow: hidden;
+        }
+        .settings-container {
+            max-width: 600px;
+        }
+        .settings-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .settings-group h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        .setting-item label {
+            color: #555;
+        }
+        .setting-item input[type="checkbox"] {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="main-body">
+    <main class="content">
+        <header>
+            <div class="header-row">
+                <div style="display:flex; align-items:center;">
+                    <button class="menu-btn" id="menuBtn" aria-label="Открыть меню">☰</button>
+                    <div class="search-bar">
+                        <input type="text" id="bookSearch" placeholder="Поиск по названию, автору или ISBN...">
+                    </div>
+                </div>
+                <div class="user-profile">
+                    <span>Sanzhar</span>
+                    <div class="avatar"></div>
+                </div>
+            </div>
+        </header>
+
+        <section class="books-section">
+            <h2>Настройки</h2>
+            
+            <div class="settings-container">
+                <div class="settings-group">
+                    <h3>Уведомления</h3>
+                    <div class="setting-item">
+                        <label for="notif-email">Email уведомления</label>
+                        <input type="checkbox" id="notif-email" checked>
+                    </div>
+                    <div class="setting-item">
+                        <label for="notif-sms">SMS уведомления</label>
+                        <input type="checkbox" id="notif-sms">
+                    </div>
+                    <div class="setting-item">
+                        <label for="notif-push">Push уведомления</label>
+                        <input type="checkbox" id="notif-push" checked>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Приватность</h3>
+                    <div class="setting-item">
+                        <label for="privacy-profile">Открытый профиль</label>
+                        <input type="checkbox" id="privacy-profile" checked>
+                    </div>
+                    <div class="setting-item">
+                        <label for="privacy-history">Показывать историю чтения</label>
+                        <input type="checkbox" id="privacy-history">
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Язык и регион</h3>
+                    <div class="setting-item">
+                        <label for="language">Язык</label>
+                        <select id="language" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option>Русский</option>
+                            <option>English</option>
+                            <option>Қазақ</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <aside class="mobile-menu" id="mobileMenu" aria-hidden="true">
+        <div class="logo">📚 Uni<span>Lib</span></div>
+        <nav>
+            <a href="main.html">🏠 Главная</a>
+            <a href="my-books.html">📖 Мои книги</a>
+            <a href="search.html">🔍 Поиск</a>
+            <a href="settings.html" class="active">⚙️ Настройки</a>
+        </nav>
+        <button class="logout-btn">Выйти</button>
+    </aside>
+
+    <script>
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        menuBtn.addEventListener('click', () => {
+            const open = mobileMenu.classList.toggle('open');
+            document.body.classList.toggle('menu-open', open);
+            mobileMenu.setAttribute('aria-hidden', !open);
+        });
+        document.addEventListener('click', (e) => {
+            if (!mobileMenu.contains(e.target) && !menuBtn.contains(e.target) && mobileMenu.classList.contains('open')) {
+                mobileMenu.classList.remove('open');
+                document.body.classList.remove('menu-open');
+                mobileMenu.setAttribute('aria-hidden', 'true');
+            }
+        });
+    </script>
+
+    <script src="script.js"></script>
+</body>
+</html>

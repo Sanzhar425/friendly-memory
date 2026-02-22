@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Библиотека UniLib | Вход</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="logo">
+                <h2>📚 Uni<span>Lib</span></h2>
+                <p>Университетская библиотека</p>
+            </div>
+            
+            <form action="/login" method="POST">
+                <div class="input-group">
+                    <label for="id-number">Номер билета / Email</label>
+                    <input type="text" id="id-number" name="username" placeholder="Введите ваш ID" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="password">Пароль</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password" placeholder="••••••••" required>
+                        <button type="button" id="togglePassword" class="btn-toggle" aria-pressed="false" aria-label="Показать пароль">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="options">
+                    <label><input type="checkbox"> Запомнить меня</label>
+                    <a href="#">Забыли пароль?</a>
+                </div>
+
+                <button type="submit" class="btn-login">Войти в систему</button>
+            </form>
+            
+            <div class="footer-note">
+                <p>Нет доступа? Обратитесь в деканат.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelector('form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Перенаправляем на главную страницу
+            window.location.href = 'main.html';
+        });
+
+        // Переключатель показа/скрытия пароля с SVG-иконками и aria-label
+        (function(){
+            const pwd = document.getElementById('password');
+            const toggle = document.getElementById('togglePassword');
+            if (!pwd || !toggle) return;
+            const eye = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+            const eyeOff = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.86 19.86 0 0 1 5.06-7.06"></path><path d="M1 1l22 22"></path></svg>';
+            toggle.addEventListener('click', () => {
+                const wasHidden = pwd.type === 'password';
+                const nowShown = wasHidden; // after click: if was hidden, now shown
+                pwd.type = wasHidden ? 'text' : 'password';
+                toggle.innerHTML = wasHidden ? eyeOff : eye;
+                toggle.setAttribute('aria-label', wasHidden ? 'Скрыть пароль' : 'Показать пароль');
+                toggle.setAttribute('aria-pressed', String(nowShown));
+            });
+        })();
+    </script>
+</body>
+</html>
