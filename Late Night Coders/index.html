@@ -1,75 +1,551 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Библиотека UniLib | Вход</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Наследство</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="auth.js"></script>
+  <script src="db.js"></script>
 </head>
 <body>
-    <div class="login-container">
-        <div class="login-box">
-            <div class="logo">
-                <h2>📚 Uni<span>Lib</span></h2>
-                <p>Университетская библиотека</p>
-            </div>
-            
-            <form action="/login" method="POST">
-                <div class="input-group">
-                    <label for="id-number">Номер билета / Email</label>
-                    <input type="text" id="id-number" name="username" placeholder="Введите ваш ID" required>
-                </div>
-                
-                <div class="input-group">
-                    <label for="password">Пароль</label>
-                    <div class="password-wrapper">
-                        <input type="password" id="password" name="password" placeholder="••••••••" required>
-                        <button type="button" id="togglePassword" class="btn-toggle" aria-pressed="false" aria-label="Показать пароль">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
 
-                <div class="options">
-                    <label><input type="checkbox"> Запомнить меня</label>
-                    <a href="#">Забыли пароль?</a>
-                </div>
-
-                <button type="submit" class="btn-login">Войти в систему</button>
-            </form>
-            
-            <div class="footer-note">
-                <p>Нет доступа? Обратитесь в деканат.</p>
-            </div>
-        </div>
+<header class="header">
+  <a href="index.html" class="logo">Наследство</a>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" oninput="handleSearch()">
+  </div>
+  <nav class="nav">
+    <button class="nav-btn hide-tablet" onclick="openFilterModal()" id="btnFilter"></button>
+    <button class="nav-btn hide-tablet" onclick="openFavoritesModal()" id="btnFavNav">❤️ <span id="favNavLabel"></span> <span class="fav-badge" id="favCount">0</span></button>
+    <select class="lang-sel hide-tablet" onchange="switchLang(this.value)" id="langSelDesktop">
+      <option value="RU">RU</option>
+      <option value="KZ">ҚЗ</option>
+      <option value="EN">EN</option>
+    </select>
+    <div class="auth-btns hide-tablet" id="guestButtons">
+      <button class="btn-login" onclick="openLoginModal()" id="btnLogin"></button>
+      <button class="btn-register" onclick="openRegisterModal()" id="btnRegister"></button>
     </div>
+    <a href="profile.html" class="cabinet-btn" id="btnCabinet" style="display:none;"></a>
+    <button class="burger" onclick="openMobileNav()">☰</button>
+  </nav>
+</header>
 
-    <script>
-        document.querySelector('form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            // Перенаправляем на главную страницу
-            window.location.href = 'main.html';
-        });
+<div class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-overlay" onclick="closeMobileNav()"></div>
+  <div class="mobile-nav-panel">
+    <div class="mobile-nav-header"><span id="mnMenuLabel"></span><button class="close-nav" onclick="closeMobileNav()">✕</button></div>
+    <input class="mobile-search" type="text" id="mobileSearchInput" oninput="handleSearchMobile(this.value)">
+    <div id="mnAuthSection">
+      <button class="mobile-nav-item" onclick="openLoginModal();closeMobileNav()" id="mnLogin" style="background:#e8f5e9;color:#2d7e32;"></button>
+      <button class="mobile-nav-item" onclick="openRegisterModal();closeMobileNav()" id="mnRegister" style="background:#2d7e32;color:white;"></button>
+    </div>
+    <a href="profile.html" class="mobile-nav-item green" id="mnCabinet" style="display:none;"></a>
+    <button class="mobile-nav-item" onclick="openFavoritesModal();closeMobileNav()">❤️ <span id="mnFavLabel"></span> <span class="fav-badge" id="favCountMobile">0</span></button>
+    <button class="mobile-nav-item" onclick="openFilterModal();closeMobileNav()" id="mnFilter"></button>
+    <button class="mobile-nav-item sell-item" onclick="openCreateModal();closeMobileNav()" id="mnSell"></button>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid #eee;">
+      <label style="font-size:12px;color:#999;display:block;margin-bottom:6px;" id="mnLangLabel"></label>
+      <select class="lang-sel" onchange="switchLang(this.value)" id="langSelMobile" style="width:100%;">
+        <option value="RU">RU — Русский</option>
+        <option value="KZ">ҚЗ — Қазақша</option>
+        <option value="EN">EN — English</option>
+      </select>
+    </div>
+  </div>
+</div>
 
-        // Переключатель показа/скрытия пароля с SVG-иконками и aria-label
-        (function(){
-            const pwd = document.getElementById('password');
-            const toggle = document.getElementById('togglePassword');
-            if (!pwd || !toggle) return;
-            const eye = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
-            const eyeOff = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.86 19.86 0 0 1 5.06-7.06"></path><path d="M1 1l22 22"></path></svg>';
-            toggle.addEventListener('click', () => {
-                const wasHidden = pwd.type === 'password';
-                const nowShown = wasHidden; // after click: if was hidden, now shown
-                pwd.type = wasHidden ? 'text' : 'password';
-                toggle.innerHTML = wasHidden ? eyeOff : eye;
-                toggle.setAttribute('aria-label', wasHidden ? 'Скрыть пароль' : 'Показать пароль');
-                toggle.setAttribute('aria-pressed', String(nowShown));
-            });
-        })();
-    </script>
+<main class="container">
+  <div class="listings-grid" id="listingsGrid"></div>
+</main>
+
+<button class="fab-sell" onclick="openCreateModal()" title="">
+  <span class="fab-icon">＋</span>
+  <span class="fab-text" id="fabText"></span>
+</button>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="productModal">
+  <div class="product-modal">
+    <div style="position:relative;">
+      <button onclick="closeModals()" class="pm-back-btn">←</button>
+      <img id="pmImage" src="" class="pm-img" alt="">
+    </div>
+    <div class="pm-body">
+      <div id="pmPrice" class="pm-price"></div>
+      <div id="pmTitle" class="pm-title"></div>
+      <div id="pmDesc" style="font-size:14px;color:#555;margin-bottom:14px;line-height:1.5;"></div>
+      <div class="pm-seller">
+        <img id="pmAvatar" src="" alt="">
+        <div>
+          <div id="pmSellerName" class="pm-seller-name"></div>
+          <div class="pm-verified"><span class="pm-verified-dot">✓</span><span id="pmVerifiedLabel"></span></div>
+        </div>
+      </div>
+      <div class="pm-loc">📍 <span id="pmLocation"></span></div>
+      <button class="btn-wa" id="pmBuy"></button>
+      <button class="btn-wa" id="pmReserve" style="background:#ff8c00;margin-bottom:8px;"></button>
+      <button class="btn-res" id="pmFavBtn" onclick="toggleFavFromModal()"></button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <h2 id="loginTitle"></h2>
+    <label id="lblLoginEmail"></label>
+    <input type="email" id="loginEmail" autocomplete="email">
+    <div class="field-error" id="loginEmailErr"></div>
+    <label id="lblLoginPassword"></label>
+    <input type="password" id="loginPassword" autocomplete="current-password">
+    <div class="field-error" id="loginPasswordErr"></div>
+    <div class="field-error" id="loginGeneralErr"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModals()" id="btnLoginCancel"></button>
+      <button class="btn-primary" onclick="doLogin()" id="btnLoginSubmit"></button>
+    </div>
+    <div class="auth-switch" id="loginSwitch"></div>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal-overlay" id="registerModal">
+  <div class="modal">
+    <h2 id="registerTitle"></h2>
+    <label id="lblRegName"></label>
+    <input type="text" id="regName" autocomplete="name">
+    <div class="field-error" id="regNameErr"></div>
+    <label id="lblRegEmail"></label>
+    <input type="email" id="regEmail" autocomplete="email">
+    <div class="field-error" id="regEmailErr"></div>
+    <label id="lblRegPassword"></label>
+    <input type="password" id="regPassword" autocomplete="new-password">
+    <div class="field-error" id="regPasswordErr"></div>
+    <label id="lblRegLocation"></label>
+    <input type="text" id="regLocation">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModals()" id="btnRegCancel"></button>
+      <button class="btn-primary" onclick="doRegister()" id="btnRegSubmit"></button>
+    </div>
+    <div class="auth-switch" id="registerSwitch"></div>
+  </div>
+</div>
+
+<!-- CREATE MODAL -->
+<div class="modal-overlay" id="createModal">
+  <div class="modal">
+    <h2 id="createModalTitle"></h2>
+    <label id="lblCreateName"></label><input type="text" id="createTitle">
+    <label id="lblCreatePrice"></label><input type="number" id="createPrice">
+    <label id="lblCreateCat"></label>
+    <select id="createCat">
+      <option value="tech" id="optTech"></option>
+      <option value="books" id="optBooks"></option>
+      <option value="furniture" id="optFurniture"></option>
+    </select>
+    <label id="lblCreateDesc"></label><textarea id="createDesc"></textarea>
+    <label id="lblCreatePhoto"></label><input type="text" id="createImg" placeholder="https://...">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModals()" id="btnCreateCancel"></button>
+      <button class="btn-primary" onclick="createListing()" id="btnPublish"></button>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER MODAL -->
+<div class="modal-overlay" id="filterModal">
+  <div class="modal" style="max-width:380px;">
+    <h2 id="filterModalTitle"></h2>
+    <label id="lblFilterPrice"></label><input type="number" id="filterMax">
+    <label id="lblFilterCat"></label>
+    <select id="filterCatSel">
+      <option value="all" id="optFilterAll"></option>
+      <option value="tech" id="optFilterTech"></option>
+      <option value="books" id="optFilterBooks"></option>
+      <option value="furniture" id="optFilterFurniture"></option>
+    </select>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="clearFilters()" id="btnClearFilter"></button>
+      <button class="btn-primary" onclick="applyFilter()" id="btnApplyFilter"></button>
+    </div>
+  </div>
+</div>
+
+<!-- FAVORITES MODAL -->
+<div class="modal-overlay" id="favModal">
+  <div class="fav-modal">
+    <div class="fav-modal-header"><h2 id="favModalTitle"></h2><button class="close-x" onclick="closeModals()">✕</button></div>
+    <div class="fav-modal-body"><div class="listings-grid fav-grid" id="favGrid"></div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LANG = {
+  RU: {
+    searchPlaceholder: 'Поиск товаров...', filter: '🔔 Фильтр', favorites: 'Избранное',
+    cabinet: '👤 Мой кабинет', sell: 'Продать', sold: 'Продано',
+    notFound: 'Ничего не найдено', noFavs: 'Избранных нет',
+    filterTitle: '⚙️ Фильтр', priceUpTo: 'Цена до (₸)', allCats: 'Все категории',
+    tech: '🫖 Техника', books: '📚 Учебники', furniture: '🛋️ Мебель',
+    clearFilter: 'Очистить', applyFilter: 'Применить',
+    filterApplied: '✅ Фильтр применён', filterCleared: '🧹 Фильтр сброшен',
+    newListing: '➕ Новое объявление', nameLabel: 'Название', namePlaceholder: 'Название товара',
+    priceLabel: 'Цена (₸)', pricePlaceholder: 'Например: 5000', categoryLabel: 'Категория',
+    descLabel: 'Описание', descPlaceholder: 'Краткое описание...',
+    photoLabel: 'Ссылка на фото (необязательно)', cancel: 'Отмена', publish: 'Опубликовать',
+    fillFields: '⚠️ Заполните название и цену', published: '✅ Опубликовано!',
+    addedFav: '❤️ Добавлено в избранное', removedFav: 'Удалено из избранного',
+    inFav: '❤️ В избранном', toFav: '🤍 В избранное',
+    buy: '🛒 Купить',
+    reserve: '🔖 Забронировать',
+    pickup: ', самовывоз до 22:00', verified: 'Верифицирован через Stud.ID',
+    menu: 'Меню', language: 'Язык', sellMobile: '➕ Продать вещь',
+    favModalTitle: '❤️ Избранное',
+    login: 'Войти', register: 'Регистрация',
+    loginTitle: '👋 Вход в аккаунт', registerTitle: '🎓 Создать аккаунт',
+    emailLabel: 'Email', passwordLabel: 'Пароль',
+    regNameLabel: 'Имя', regLocationLabel: 'Университет / Общежитие (необязательно)',
+    regLocationPlaceholder: 'Например: КазНУ, Общежитие №3',
+    loginSubmit: 'Войти', registerSubmit: 'Зарегистрироваться',
+    loginSwitch: 'Нет аккаунта? <a onclick="openRegisterModal()">Зарегистрироваться</a>',
+    registerSwitch: 'Уже есть аккаунт? <a onclick="openLoginModal()">Войти</a>',
+    errRequired: 'Обязательное поле', errInvalidEmail: 'Введите корректный email',
+    errShortPassword: 'Минимум 6 символов', errEmailExists: 'Этот email уже зарегистрирован',
+    errNotFound: 'Пользователь с таким email не найден', errWrongPassword: 'Неверный пароль',
+    loginSuccess: '✅ Добро пожаловать!', registerSuccess: '✅ Аккаунт создан!',
+    mustLogin: '🔒 Войдите, чтобы добавить объявление',
+  },
+  KZ: {
+    searchPlaceholder: 'Тауарларды іздеу...', filter: '🔔 Сүзгі', favorites: 'Таңдаулылар',
+    cabinet: '👤 Менің кабинетім', sell: 'Сату', sold: 'Сатылды',
+    notFound: 'Ештеңе табылмады', noFavs: 'Таңдаулылар жоқ',
+    filterTitle: '⚙️ Сүзгі', priceUpTo: 'Бағасы дейін (₸)', allCats: 'Барлық санаттар',
+    tech: '🫖 Техника', books: '📚 Оқулықтар', furniture: '🛋️ Жиhаз',
+    clearFilter: 'Тазалау', applyFilter: 'Қолдану',
+    filterApplied: '✅ Сүзгі қолданылды', filterCleared: '🧹 Сүзгі тазаланды',
+    newListing: '➕ Жаңа хабарландыру', nameLabel: 'Атауы', namePlaceholder: 'Тауардың атауы',
+    priceLabel: 'Бағасы (₸)', pricePlaceholder: 'Мысалы: 5000', categoryLabel: 'Санат',
+    descLabel: 'Сипаттама', descPlaceholder: 'Қысқаша сипаттама...',
+    photoLabel: 'Фото сілтемесі (міндетті емес)', cancel: 'Болдырмау', publish: 'Жариялау',
+    fillFields: '⚠️ Атауы мен бағасын толтырыңыз', published: '✅ Жарияланды!',
+    addedFav: '❤️ Таңдаулыларға қосылды', removedFav: 'Таңдаулылардан алынды',
+    inFav: '❤️ Таңдаулыларда', toFav: '🤍 Таңдаулыларға',
+    buy: '🛒 Сатып алу',
+    reserve: '🔖 Брондау',
+    pickup: ', 22:00-ге дейін алу', verified: 'Stud.ID арқылы расталған',
+    menu: 'Мәзір', language: 'Тіл', sellMobile: '➕ Зат сату',
+    favModalTitle: '❤️ Таңдаулылар',
+    login: 'Кіру', register: 'Тіркелу',
+    loginTitle: '👋 Аккаунтқа кіру', registerTitle: '🎓 Аккаунт жасау',
+    emailLabel: 'Email', passwordLabel: 'Құпия сөз',
+    regNameLabel: 'Аты', regLocationLabel: 'Университет / Жатақхана (міндетті емес)',
+    regLocationPlaceholder: 'Мысалы: ҚазҰУ, Жатақхана №3',
+    loginSubmit: 'Кіру', registerSubmit: 'Тіркелу',
+    loginSwitch: 'Аккаунт жоқ па? <a onclick="openRegisterModal()">Тіркелу</a>',
+    registerSwitch: 'Аккаунт бар ма? <a onclick="openLoginModal()">Кіру</a>',
+    errRequired: 'Міндетті өріс', errInvalidEmail: 'Дұрыс email енгізіңіз',
+    errShortPassword: 'Кемінде 6 таңба', errEmailExists: 'Бұл email тіркелген',
+    errNotFound: 'Мұндай email табылмады', errWrongPassword: 'Қате құпия сөз',
+    loginSuccess: '✅ Қош келдіңіз!', registerSuccess: '✅ Аккаунт жасалды!',
+    mustLogin: '🔒 Хабарландыру қосу үшін кіріңіз',
+  },
+  EN: {
+    searchPlaceholder: 'Search items...', filter: '🔔 Filter', favorites: 'Favorites',
+    cabinet: '👤 My Account', sell: 'Sell', sold: 'Sold',
+    notFound: 'Nothing found', noFavs: 'No favorites yet',
+    filterTitle: '⚙️ Filter', priceUpTo: 'Max price (₸)', allCats: 'All categories',
+    tech: '🫖 Electronics', books: '📚 Textbooks', furniture: '🛋️ Furniture',
+    clearFilter: 'Clear', applyFilter: 'Apply',
+    filterApplied: '✅ Filter applied', filterCleared: '🧹 Filter cleared',
+    newListing: '➕ New listing', nameLabel: 'Title', namePlaceholder: 'Item name',
+    priceLabel: 'Price (₸)', pricePlaceholder: 'E.g. 5000', categoryLabel: 'Category',
+    descLabel: 'Description', descPlaceholder: 'Short description...',
+    photoLabel: 'Photo URL (optional)', cancel: 'Cancel', publish: 'Publish',
+    fillFields: '⚠️ Fill in title and price', published: '✅ Published!',
+    addedFav: '❤️ Added to favorites', removedFav: 'Removed from favorites',
+    inFav: '❤️ In favorites', toFav: '🤍 Add to favorites',
+    buy: '🛒 Buy',
+    reserve: '🔖 Reserve',
+    pickup: ', pickup until 10 PM', verified: 'Verified via Stud.ID',
+    menu: 'Menu', language: 'Language', sellMobile: '➕ Sell an item',
+    favModalTitle: '❤️ Favorites',
+    login: 'Log in', register: 'Sign up',
+    loginTitle: '👋 Log in', registerTitle: '🎓 Create account',
+    emailLabel: 'Email', passwordLabel: 'Password',
+    regNameLabel: 'Name', regLocationLabel: 'University / Dorm (optional)',
+    regLocationPlaceholder: 'E.g. KazNU, Dorm #3',
+    loginSubmit: 'Log in', registerSubmit: 'Create account',
+    loginSwitch: 'No account? <a onclick="openRegisterModal()">Sign up</a>',
+    registerSwitch: 'Already have an account? <a onclick="openLoginModal()">Log in</a>',
+    errRequired: 'Required field', errInvalidEmail: 'Enter a valid email',
+    errShortPassword: 'At least 6 characters', errEmailExists: 'This email is already registered',
+    errNotFound: 'No user found with this email', errWrongPassword: 'Wrong password',
+    loginSuccess: '✅ Welcome back!', registerSuccess: '✅ Account created!',
+    mustLogin: '🔒 Log in to add a listing',
+  }
+};
+
+let currentLang = localStorage.getItem('lang') || 'RU';
+function t(key) { return (LANG[currentLang] || LANG.RU)[key] || key; }
+
+function updateHeaderAuth() {
+  const loggedIn = Auth.isLoggedIn();
+  const user = Auth.currentUser();
+  const guestBtns = document.getElementById('guestButtons');
+  const cabinetBtn = document.getElementById('btnCabinet');
+  const mnAuth = document.getElementById('mnAuthSection');
+  const mnCabinet = document.getElementById('mnCabinet');
+  if (loggedIn) {
+    guestBtns.style.display = 'none';
+    cabinetBtn.style.display = '';
+    cabinetBtn.textContent = `👤 ${user.name.split(' ')[0]}`;
+    mnAuth.style.display = 'none';
+    mnCabinet.style.display = '';
+    mnCabinet.textContent = t('cabinet');
+  } else {
+    guestBtns.style.display = 'flex';
+    cabinetBtn.style.display = 'none';
+    mnAuth.style.display = 'block';
+    mnCabinet.style.display = 'none';
+    document.getElementById('btnLogin').textContent = t('login');
+    document.getElementById('btnRegister').textContent = t('register');
+    document.getElementById('mnLogin').textContent = t('login');
+    document.getElementById('mnRegister').textContent = t('register');
+  }
+}
+
+function applyLang() {
+  document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+  const ms = document.getElementById('mobileSearchInput');
+  if (ms) ms.placeholder = t('searchPlaceholder');
+  document.getElementById('btnFilter').textContent = t('filter');
+  document.getElementById('btnFavNav').innerHTML = `❤️ ${t('favorites')} <span class="fav-badge" id="favCount">${DB.getFavorites().length}</span>`;
+  document.getElementById('fabText').textContent = t('sell');
+  document.getElementById('mnMenuLabel').textContent = t('menu');
+  document.getElementById('mnFavLabel').textContent = t('favorites');
+  document.getElementById('mnFilter').textContent = t('filter');
+  document.getElementById('mnSell').textContent = t('sellMobile');
+  document.getElementById('mnLangLabel').textContent = t('language');
+  document.getElementById('createModalTitle').textContent = t('newListing');
+  document.getElementById('lblCreateName').textContent = t('nameLabel');
+  document.getElementById('createTitle').placeholder = t('namePlaceholder');
+  document.getElementById('lblCreatePrice').textContent = t('priceLabel');
+  document.getElementById('createPrice').placeholder = t('pricePlaceholder');
+  document.getElementById('lblCreateCat').textContent = t('categoryLabel');
+  document.getElementById('optTech').textContent = t('tech');
+  document.getElementById('optBooks').textContent = t('books');
+  document.getElementById('optFurniture').textContent = t('furniture');
+  document.getElementById('lblCreateDesc').textContent = t('descLabel');
+  document.getElementById('createDesc').placeholder = t('descPlaceholder');
+  document.getElementById('lblCreatePhoto').textContent = t('photoLabel');
+  document.getElementById('btnCreateCancel').textContent = t('cancel');
+  document.getElementById('btnPublish').textContent = t('publish');
+  document.getElementById('filterModalTitle').textContent = t('filterTitle');
+  document.getElementById('lblFilterPrice').textContent = t('priceUpTo');
+  document.getElementById('optFilterAll').textContent = t('allCats');
+  document.getElementById('optFilterTech').textContent = t('tech');
+  document.getElementById('optFilterBooks').textContent = t('books');
+  document.getElementById('optFilterFurniture').textContent = t('furniture');
+  document.getElementById('lblFilterCat').textContent = t('categoryLabel');
+  document.getElementById('btnClearFilter').textContent = t('clearFilter');
+  document.getElementById('btnApplyFilter').textContent = t('applyFilter');
+  document.getElementById('favModalTitle').textContent = t('favModalTitle');
+  document.getElementById('loginTitle').textContent = t('loginTitle');
+  document.getElementById('lblLoginEmail').textContent = t('emailLabel');
+  document.getElementById('lblLoginPassword').textContent = t('passwordLabel');
+  document.getElementById('btnLoginCancel').textContent = t('cancel');
+  document.getElementById('btnLoginSubmit').textContent = t('loginSubmit');
+  document.getElementById('loginSwitch').innerHTML = t('loginSwitch');
+  document.getElementById('registerTitle').textContent = t('registerTitle');
+  document.getElementById('lblRegName').textContent = t('regNameLabel');
+  document.getElementById('lblRegEmail').textContent = t('emailLabel');
+  document.getElementById('lblRegPassword').textContent = t('passwordLabel');
+  document.getElementById('lblRegLocation').textContent = t('regLocationLabel');
+  document.getElementById('regLocation').placeholder = t('regLocationPlaceholder');
+  document.getElementById('btnRegCancel').textContent = t('cancel');
+  document.getElementById('btnRegSubmit').textContent = t('registerSubmit');
+  document.getElementById('registerSwitch').innerHTML = t('registerSwitch');
+  document.getElementById('langSelDesktop').value = currentLang;
+  document.getElementById('langSelMobile').value = currentLang;
+  updateHeaderAuth();
+  render();
+}
+
+function switchLang(val) { currentLang = val; localStorage.setItem('lang', val); applyLang(); }
+
+/* ── AUTH MODALS ──────────────────────────────── */
+function openLoginModal() {
+  closeModals();
+  document.querySelectorAll('.field-error').forEach(el => el.classList.remove('show'));
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginModal').classList.add('open');
+}
+function openRegisterModal() {
+  closeModals();
+  document.querySelectorAll('.field-error').forEach(el => el.classList.remove('show'));
+  ['regName','regEmail','regPassword','regLocation'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('registerModal').classList.add('open');
+}
+function showErr(id, msg) { const el=document.getElementById(id); el.textContent=msg; el.classList.add('show'); }
+
+function doLogin() {
+  document.querySelectorAll('.field-error').forEach(el => el.classList.remove('show'));
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  let ok = true;
+  if (!email) { showErr('loginEmailErr', t('errRequired')); ok=false; }
+  else if (!/\S+@\S+\.\S+/.test(email)) { showErr('loginEmailErr', t('errInvalidEmail')); ok=false; }
+  if (!password) { showErr('loginPasswordErr', t('errRequired')); ok=false; }
+  if (!ok) return;
+  const res = Auth.login(email, password);
+  if (res.err === 'notFound') { showErr('loginGeneralErr', t('errNotFound')); return; }
+  if (res.err === 'wrongPassword') { showErr('loginGeneralErr', t('errWrongPassword')); return; }
+  closeModals(); showToast(t('loginSuccess')); updateHeaderAuth(); render();
+}
+
+function doRegister() {
+  document.querySelectorAll('.field-error').forEach(el => el.classList.remove('show'));
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const location = document.getElementById('regLocation').value.trim();
+  let ok = true;
+  if (!name) { showErr('regNameErr', t('errRequired')); ok=false; }
+  if (!email) { showErr('regEmailErr', t('errRequired')); ok=false; }
+  else if (!/\S+@\S+\.\S+/.test(email)) { showErr('regEmailErr', t('errInvalidEmail')); ok=false; }
+  if (!password) { showErr('regPasswordErr', t('errRequired')); ok=false; }
+  else if (password.length < 6) { showErr('regPasswordErr', t('errShortPassword')); ok=false; }
+  if (!ok) return;
+  const res = Auth.register(name, email, password, location);
+  if (res.err === 'emailExists') { showErr('regEmailErr', t('errEmailExists')); return; }
+  closeModals(); showToast(t('registerSuccess')); updateHeaderAuth(); render();
+}
+
+DB.init();
+let activeFilter = { cat:'all', maxPrice:null, search:'' };
+let currentProductId = null;
+
+function cardHTML(item) {
+  const isFav = DB.isFavorite(item.id);
+  const sellerName = item.sellerName || t('seller');
+  const sellerLocation = item.sellerLocation || '';
+  return `<div class="listing-card" onclick="openProduct(${item.id})">
+    <div class="card-img-wrap">
+      <img src="${item.image||'https://via.placeholder.com/400x300?text=No+photo'}" alt="${item.title}" class="card-img" onerror="this.src='https://via.placeholder.com/400x300?text=No+photo'">
+      ${item.status==='sold'?`<div class="card-badge sold">${t('sold')}</div>`:''}
+      <button class="fav-btn" onclick="toggleFav(event,${item.id})">${isFav?'❤️':'🤍'}</button>
+    </div>
+    <div class="card-body">
+      <div class="card-price">${item.price.toLocaleString('ru')} ₸</div>
+      <div class="card-title">${item.title}</div>
+      <div class="card-meta"><span>👁️ ${item.views}</span><span>📦 ${DB.getCategoryName(item.category)}</span></div>
+      <div class="card-seller">
+        <img src="https://i.pravatar.cc/60?u=${item.userId}" class="card-avatar" alt="">
+        <div><div class="card-seller-name">${sellerName}</div><div class="card-seller-loc">📍 ${sellerLocation}</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const data = DB.getListings(activeFilter);
+  document.getElementById('listingsGrid').innerHTML = data.length
+    ? data.map(cardHTML).join('')
+    : `<div class="empty-state"><span class="empty-icon">🔍</span>${t('notFound')}</div>`;
+  const n = DB.getFavorites().length;
+  const fc = document.getElementById('favCount'); if(fc) fc.textContent = n;
+  const fcm = document.getElementById('favCountMobile'); if(fcm) fcm.textContent = n;
+}
+
+function handleSearch() { activeFilter.search = document.getElementById('searchInput').value; render(); }
+function handleSearchMobile(v) { activeFilter.search = v; render(); }
+
+function openFilterModal() { document.getElementById('filterModal').classList.add('open'); }
+function applyFilter() {
+  activeFilter.maxPrice = document.getElementById('filterMax').value ? parseInt(document.getElementById('filterMax').value) : null;
+  activeFilter.cat = document.getElementById('filterCatSel').value;
+  closeModals(); render(); showToast(t('filterApplied'));
+}
+function clearFilters() {
+  activeFilter = {cat:'all',maxPrice:null,search:''};
+  document.getElementById('filterMax').value = '';
+  document.getElementById('filterCatSel').value = 'all';
+  document.getElementById('searchInput').value = '';
+  closeModals(); render(); showToast(t('filterCleared'));
+}
+
+function toggleFav(e, id) {
+  e.stopPropagation();
+  showToast(DB.toggleFavorite(id) ? t('addedFav') : t('removedFav'));
+  render(); if(currentProductId===id) updateFavBtn(id);
+}
+function toggleFavFromModal() {
+  if(!currentProductId) return;
+  showToast(DB.toggleFavorite(currentProductId) ? t('addedFav') : t('removedFav'));
+  updateFavBtn(currentProductId); render();
+}
+function updateFavBtn(id) { const btn=document.getElementById('pmFavBtn'); if(btn) btn.textContent=DB.isFavorite(id)?t('inFav'):t('toFav'); }
+
+function openFavoritesModal() {
+  const items = DB.getFavoriteListings();
+  document.getElementById('favGrid').innerHTML = items.length
+    ? items.map(i=>`<div class="listing-card" onclick="openProduct(${i.id});closeModals();">
+        <div class="card-img-wrap"><img src="${i.image}" class="card-img" alt="">${i.status==='sold'?`<div class="card-badge sold">${t('sold')}</div>`:''}</div>
+        <div class="card-body"><div class="card-price">${i.price.toLocaleString('ru')} ₸</div><div class="card-title">${i.title}</div></div>
+      </div>`).join('')
+    : `<div class="empty-state"><span class="empty-icon">🤍</span>${t('noFavs')}</div>`;
+  document.getElementById('favModal').classList.add('open');
+}
+
+function openProduct(id) {
+  const item = DB.getListing(id); if(!item) return;
+  DB.incrementViews(id); currentProductId = id;
+  const sellerName = item.sellerName || t('seller');
+  const sellerLocation = item.sellerLocation || '';
+  document.getElementById('pmImage').src = item.image||'https://via.placeholder.com/520x240?text=No+photo';
+  document.getElementById('pmTitle').textContent = item.title;
+  document.getElementById('pmPrice').textContent = item.price.toLocaleString('ru')+' ₸';
+  document.getElementById('pmDesc').textContent = item.description||'';
+  document.getElementById('pmSellerName').textContent = sellerName;
+  document.getElementById('pmAvatar').src = `https://i.pravatar.cc/80?u=${item.userId}`;
+  document.getElementById('pmLocation').textContent = sellerLocation + t('pickup');
+  document.getElementById('pmVerifiedLabel').textContent = t('verified');
+  document.getElementById('pmBuy').textContent = t('buy');
+  document.getElementById('pmBuy').onclick = () => window.open(`https://wa.me/?text=${encodeURIComponent(item.title+' — '+item.price+' ₸')}`, '_blank');
+  document.getElementById('pmReserve').textContent = t('reserve');
+  document.getElementById('pmReserve').onclick = () => { showToast('🔖 ' + item.title); closeModals(); };
+  updateFavBtn(id);
+  document.getElementById('productModal').classList.add('open');
+  render();
+}
+
+function openCreateModal() {
+  if (!Auth.isLoggedIn()) { showToast(t('mustLogin')); openLoginModal(); return; }
+  document.getElementById('createModal').classList.add('open');
+}
+function createListing() {
+  const title = document.getElementById('createTitle').value.trim();
+  const price = parseInt(document.getElementById('createPrice').value);
+  if (!title||!price) { showToast(t('fillFields')); return; }
+  DB.addListing({ title, price, category: document.getElementById('createCat').value, description: document.getElementById('createDesc').value.trim(), image: document.getElementById('createImg').value.trim()||'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=300&fit=crop' });
+  closeModals(); render(); showToast(t('published'));
+  ['createTitle','createPrice','createDesc','createImg'].forEach(id=>document.getElementById(id).value='');
+}
+
+function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open')); }
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeModals();}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals();});
+function openMobileNav() { document.getElementById('mobileNav').classList.add('open'); }
+function closeMobileNav() { document.getElementById('mobileNav').classList.remove('open'); }
+function showToast(msg) { const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2400); }
+
+applyLang();
+</script>
 </body>
 </html>
